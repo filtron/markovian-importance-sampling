@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper, margin=1.2in]{geometry}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}  			% make sure to install cm-super package for improved PDF quality
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+%\usepackage{paralist}		     	% compact lists with more options
+\usepackage{microtype}			 	% microtypographical fine-tunning
+\usepackage{graphicx}
+%\usepackage{subfigure} % Deprecated, and clashes with hyperref. Internet recommends subcaptions instead.
+\usepackage{setspace} 				% Provides support for setting the spacing between lines in a document.
+\usepackage{tocbibind}				% Add bibliography/index/contents to Table of Contents.
+
+
+\usepackage{bm} 					% bold math symbols including greek letters
+\usepackage{booktabs}				% professional tables (w/o vertical bars)
+\usepackage{array}					%
+\usepackage{dcolumn} 				% align to decimal point in tables
+\usepackage[shortcuts]{extdash} 	% hyphenation of dashed words
+
+%\usepackage[backend=bibtex]{biblatex}	% use BibTex for bibliography
+\usepackage[dvipsnames]{xcolor}
+\usepackage{pgfplots}
+%\pgfplotsset{compat=1.14}
+\usepackage{authblk}        % For convenient typesetting of author affiliations
+\usepackage{verbatim}       % For multiline commenting
+
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{commath}
+\usepackage{mathrsfs}
+
+% \usepackage{cleveref} % needs to be loaded after hyperref, thus moved further down
+%\usepackage{algorithmic}
+%\usepackage{algorithm}
+\usepackage[lined,vlined]{algorithm2e}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{soul}
+
+%\usepackage[sort,comma]{natbib}
+\usepackage[numbers]{natbib}
+
+% Hyperlinks
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue}
+\usepackage{cleveref}
+\usepackage{siunitx}
+
+\usepackage{notation}
+
+\let\norm\relax
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}
+\newcommand{\normtwo}[1]{\norm{#1}_2}
+\newcommand{\norminf}[1]{\norm{#1}_{\infty}}
+
+
+\renewcommand{\div}{\operatorname{div}}
+\newcommand{\kld}{\operatorname{KLD}}
+
+\newcommand{\dom}{\ensuremath{\operatorname{dom}}}
+
+
+% ======================== THEOREMS ========================
+%\theoremstyle{theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+%\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+
+
+% notation
+
+\newcommand{\BaseProbability}{\ensuremath{\operatorname{P}}}
+\newcommand{\VariationalProbability}{\ensuremath{\operatorname{\Pi}}}
+
+
+
+
+\newcommand{\rev}[1]{{\color{ForestGreen} #1}}
+
+
+\newtheorem{assumption}{Assumption}
+
+\newcommand{\note}[1]{{\color{red} #1}}
+
+
+
+
+\begin{document}
+
+\title{Markovian importance sampling}
+
+\author{...}
+
+\date{Centre for Mathematical Sciences, Lund University \\
+    \today}
+
+\maketitle
+
+\begin{abstract}
+...
+\end{abstract}
+
+\section{Introduction}
+Integration problem:
+\begin{equation}
+\tau = \frac{\int \phi(x) \bar{\pi}(x) \dif x}{\int \bar{\pi}(x) \dif x}
+\end{equation}
+Normalized target:
+\begin{equation}
+\pi(x) = \frac{\bar{\pi}(x)}{\int \bar{\pi}(x) \dif x}
+\end{equation}
+Normalization constant:
+\begin{equation}
+c = \int \bar{\pi}(x) \dif x
+\end{equation}
+Self-normalized importance sampling:
+\begin{subequations}
+\begin{align}
+x^{(i)} &\sim g, \quad i = 1, \ldots, n \text{ (i.i.d)}, \\
+\bar{w}(x) &= \frac{\bar{\pi}(x)}{g(x)}, \\
+\tau_n     &= \frac{\frac{1}{n}\sum_{i=1}^n \phi(x^{(i)}) \bar{w}(x^{(i)})}{\frac{1}{n}\sum_{i=1}^n \bar{w}(x^{(i)})}
+\end{align}
+\end{subequations}
+Markov chain Monte Carlo:
+\begin{subequations}
+\begin{align}
+\pi(x) &= \int q(x \mid x') \pi(x') \dif x' \\
+x_t \mid x_{t-1} &\sim q(\cdotp \mid x_{t-1}), \quad t = 1, \ldots, n, \\
+\tau_n &= \frac{1}{n} \sum_{t=1}^n \phi(x_t)
+\end{align}
+\end{subequations}
+
+\begin{itemize}
+\item Self-normalized importance sampling requires a ``good'' instrumental distribution - hard to design if $\bar{\pi}$ is black box.
+\item Markov chain Monte Carlo requires that $q$ admit $\pi$ as a stationary distribution and that it is mixing quickly.
+\end{itemize}
+
+
+
+\section{Markovian importance sampling}
+Markovian importance sampling:
+\begin{subequations}
+\begin{align}
+s(x) &= \int q(x\mid x') s(x') \dif x' \\
+x_t \mid x_{t-1} &\sim q(\cdotp \mid x_{t-1}), \quad t = 1, \ldots, n, \\
+\bar{w}(x \mid x') &= \frac{\bar{\pi}(x)}{q(x \mid x')}, \\
+\tau_n     &= \frac{\frac{1}{n}\sum_{i=1}^n \phi(x_t) \bar{w}(x_t \mid x_{t-1})}{\frac{1}{n}\sum_{i=1}^n \bar{w}(x_t \mid x_{t-1})}
+\end{align}
+\end{subequations}
+Conditional expectation summand in numerator:
+\begin{equation}
+\begin{split}
+\E[\phi(x_t)\bar{w}(x_t \mid x_{t-1})\mid x_{t-1}] &= \int \phi(\xi_t) \bar{w}(\xi_t \mid \xi_{t-1}) q(\xi_t\mid x_{t-1}) \dif \xi_t \\
+&= \int \phi(\xi_t) \bar{\pi}(\xi_t) \dif \xi_t = c \int \phi(\xi_t) \pi(\xi_t) \dif \xi_t
+\end{split}
+\end{equation}
+Therefore:
+\begin{equation}
+\E\Big[ \frac{1}{n}\sum_{i=1}^n \phi(x_t) \bar{w}(x_t \mid x_{t-1}) \Big] = c \int \phi(\xi) \pi(\xi) \dif \xi
+\end{equation}
+
+\section{Conclusion}
+
+\appendix
+
+\section*{Extras}
+
+\setcitestyle{numbers}
+\bibliographystyle{apalike}
+% argument is your BibTeX string definitions and bibliography database(s)
+\bibliography{refs}
+
+\end{document}
